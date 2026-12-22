@@ -1,4 +1,4 @@
-# Tales of Vesperia PS3 en español latino
+# Tales of Vesperia PS3 Español Latino Port
 
 Parche que lleva la traducción oficial al español latino de *Tales of Vesperia: Definitive Edition* a la versión japonesa de PS3 (**BLJS10053**).
 
