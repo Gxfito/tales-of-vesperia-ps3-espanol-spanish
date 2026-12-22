@@ -11,18 +11,18 @@ Parche que lleva la traducción oficial al español latino de *Tales of Vesperia
 - Imágenes: título, fin de partida, tutoriales, minijuegos y rótulos de zonas
 - Nombres de las partidas guardadas, con sus tildes
 
-Las voces no se tocan: siguen en japonés, o en inglés si tienes instalado el doblaje.
+Las voces no se tocan: siguen en japonés.
 
 ### Qué queda en inglés
 
-Lo que la Definitive Edition no tiene en español: unas 45 líneas de historia (casi todas gritos), los créditos, una imagen del tutorial de cocina y las opciones EXIT e INSTALL del título.
+Lo que la Definitive Edition no tiene en español: unas 45 líneas de historia (casi todas gritos), los créditos, una imagen del tutorial de cocina y la opcion INSTALL del título.
 
 ## Requisitos
 
-- El juego japonés original BLJS10053, en carpeta (no en ISO). **Este proyecto no incluye el juego.**
+- El juego japonés original (BLJS10053) en formato carpeta
 - Unos 3,5 GB libres en el disco donde está el juego
 - Ningún otro parche de texto instalado
-- RPCS3, o una PS3 con CFW/HEN
+- PS3 con CFW/HEN
 
 ## Instalación
 
@@ -48,22 +48,20 @@ Los archivos anteriores se guardan en `_RESPALDO_ESPANOL`, junto a `PS3_GAME`. S
 
 ## Compatibilidad con el doblaje al inglés
 
-El único archivo en común es `chat.svo` (los skits). El parche cambia solo los subtítulos y conserva la voz y los tiempos.
-
-Instala primero el doblaje y después este parche. Si lo haces al revés, vuelve a pasar el parche.
-
 ## Problemas conocidos
 
-- Unas 60 descripciones de dos renglones y algunas barras de botones son más anchas que en el original.
 - Algunos diálogos tienen palabras pegadas. Es un error de la traducción oficial.
-- Las partidas guardadas antes del parche conservan su nombre hasta que guardes encima.
 - No uses la opción de instalar datos del juego.
 
-## Para desarrolladores
+## Para devs
 
 - [`parcheador/`](parcheador): el programa de Windows (C#) y el de Linux (Python). Para compilar el primero, ejecuta `parcheador/fuente/compilar.bat`; usa el .NET Framework que trae Windows.
 - [`herramientas/`](herramientas): los scripts con los que se hizo el port. Se publican como referencia: tienen rutas fijas y necesitan archivos de ambos juegos.
 - [`docs/FORMATOS.md`](docs/FORMATOS.md): formatos de archivo y decisiones técnicas.
+
+## Nota Importante
+
+Esto es un proyecto que fue completamente Vibecodeado.
 
 ## Créditos
 
@@ -73,4 +71,4 @@ Instala primero el doblaje y después este parche. Si lo haces al revés, vuelve
 
 ## Aviso
 
-Proyecto de fans sin ánimo de lucro, sin relación con Bandai Namco. *Tales of Vesperia*, su logotipo y sus imágenes pertenecen a sus dueños. Necesitas tu propia copia del juego.
+Esto es un proyecto hecho por fans sin ánimo de lucro, sin relación con Bandai Namco. *Tales of Vesperia*, su logotipo y sus imágenes pertenecen a sus dueños. Necesitas tu propia copia del juego.
