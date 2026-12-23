@@ -4,6 +4,16 @@ Parche que lleva la traducción oficial al español latino de *Tales of Vesperia
 
 ![Ventana del parcheador](docs/img/ventana.png)
 
+## Capturas
+
+| | |
+|:---:|:---:|
+| ![Pantalla de título](docs/img/titulo.webp) | ![Configuraciones](docs/img/configuraciones.webp) |
+| ![Subtítulos de la introducción](docs/img/intro.webp) | ![Diálogos](docs/img/dialogo.webp) |
+| ![Rótulos de zonas](docs/img/zona.webp) | ![Menú principal](docs/img/menu.webp) |
+| ![Skits](docs/img/skit.webp) | ![Objetos](docs/img/objetos.webp) |
+| ![Partidas guardadas](docs/img/guardar.webp) | ![Resultados de combate](docs/img/combate.webp) |
+
 ## Qué traduce
 
 - Historia, skits y diálogos dentro de los combates
