@@ -1,4 +1,4 @@
-﻿TALES OF VESPERIA PS3 (BLJS10053) - PARCHE AL ESPAÑOL LATINO v1.0
+TALES OF VESPERIA PS3 (BLJS10053) - PARCHE AL ESPAÑOL LATINO v1.0
 
 Traducción oficial de la Definitive Edition (textos, imágenes y rótulos).
 
@@ -6,19 +6,22 @@ QUÉ NECESITAS
 - El juego japonés original BLJS10053, en formato carpeta.
 - Unos 3,5 GB libres en el disco donde está el juego.
 - Que no tenga otro parche de texto, como el inglés de fans.
-  Mi otro parche de doblaje al inglés sí es compatible con este parche.
+  Mi parche de doblaje al inglés sí es compatible.
 
-WINDOWS
-1. Extrae este zip completo.
-2. Abre "Parchear (Windows).exe".
+CÓMO INSTALARLO
+1. Extrae este zip completo: "parche_es.dat" tiene que quedar junto al programa.
+2. Windows: abre "Parchear (Windows).exe".
+   Linux (64 bits): abre "Parchear (Linux)". Si no abre, ejecuta antes:
+     chmod +x "Parchear (Linux)"
 3. Elige la carpeta que contiene PS3_GAME y pulsa "Instalar español".
 
-LINUX
-1. Extrae este zip completo.
-2. En una terminal, dentro de esa carpeta:
-     python3 parchear.py "/ruta/del/juego"
-   Para quitar el parche:
-     python3 parchear.py --restaurar "/ruta/del/juego"
+SIN VENTANA (el último dato es un archivo donde se escriben los mensajes)
+  "./Parchear (Linux)" /instalar "/ruta/del/juego" registro.txt
+  "./Parchear (Linux)" /restaurar "/ruta/del/juego" registro.txt
+
+CON EL DOBLAJE AL INGLÉS
+Puedes instalarlos en cualquier orden: cada uno cambia solo lo suyo.
+Para quitarlos, empieza por el último que instalaste.
 
 RESPALDO
 Los archivos que se cambian se guardan en _RESPALDO_ESPANOL, junto a PS3_GAME.

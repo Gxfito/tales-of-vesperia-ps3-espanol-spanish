@@ -1,0 +1,26 @@
+# Archivos del juego: nunca se suben
+*.svo
+*.dat
+*.elf
+*.self
+*.nub
+*.pkg
+*.iso
+EBOOT.BIN
+PARAM.SFO
+PS3_GAME/
+
+# Resultados (van en Releases)
+*.exe
+*.zip
+output/
+bin/
+obj/
+trabajo/
+ext/
+
+# Python y editores
+__pycache__/
+*.pyc
+.vscode/
+.idea/

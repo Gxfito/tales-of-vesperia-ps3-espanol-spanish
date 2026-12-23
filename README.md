@@ -11,11 +11,11 @@ Parche que lleva la traducción oficial al español latino de *Tales of Vesperia
 - Imágenes: título, fin de partida, tutoriales, minijuegos y rótulos de zonas
 - Nombres de las partidas guardadas, con sus tildes
 
-Las voces no se tocan: siguen en japonés.
+Las voces no se tocan: siguen en japonés, o en inglés si instalas el doblaje.
 
 ### Qué queda en inglés
 
-Lo que la Definitive Edition no tiene en español: unas 45 líneas de historia (casi todas gritos), los créditos, una imagen del tutorial de cocina y la opcion INSTALL del título.
+Lo que la Definitive Edition no tiene en español: unas 45 líneas de historia (casi todas gritos), los créditos, una imagen del tutorial de cocina y la opción INSTALL del título.
 
 ## Requisitos
 
@@ -30,23 +30,26 @@ Descarga el zip desde **Releases** y extráelo completo.
 
 **Windows:** abre `Parchear (Windows).exe`, elige la carpeta que contiene `PS3_GAME` y pulsa **Instalar español**.
 
-**Linux** (Python 3.6 o posterior):
+**Linux (64 bits):** lo mismo con `Parchear (Linux)`. Si no abre, ejecuta antes `chmod +x "Parchear (Linux)"`.
+
+`parche_es.dat` tiene que quedar junto al programa.
+
+**Sin ventana:** el último dato es un archivo donde se escriben los mensajes.
 
 ```sh
-python3 parchear.py "/ruta/del/juego"
+"./Parchear (Linux)" /instalar "/ruta/del/juego" registro.txt
+"./Parchear (Linux)" /restaurar "/ruta/del/juego" registro.txt
 ```
 
 ### Quitar el parche
 
-En Windows, **Quitar el parche**. En Linux:
-
-```sh
-python3 parchear.py --restaurar "/ruta/del/juego"
-```
+Pulsa **Quitar el parche**.
 
 Los archivos anteriores se guardan en `_RESPALDO_ESPANOL`, junto a `PS3_GAME`. Si borras esa carpeta no podrás deshacerlo.
 
 ## Compatibilidad con el doblaje al inglés
+
+Es compatible con mi [parche de doblaje al inglés](https://github.com/Gxfito/tales-of-vesperia-ps3-english-dub). Puedes instalarlos en cualquier orden: cada uno cambia solo lo suyo. Para quitarlos, empieza por el último que instalaste.
 
 ## Problemas conocidos
 
@@ -55,7 +58,13 @@ Los archivos anteriores se guardan en `_RESPALDO_ESPANOL`, junto a `PS3_GAME`. S
 
 ## Para devs
 
-- [`parcheador/`](parcheador): el programa de Windows (C#) y el de Linux (Python). Para compilar el primero, ejecuta `parcheador/fuente/compilar.bat`; usa el .NET Framework que trae Windows.
+- [`parcheador/`](parcheador): el programa de Windows y Linux, hecho con C# y [Avalonia](https://avaloniaui.net/). Con el [SDK de .NET 10](https://dotnet.microsoft.com/download):
+
+  ```sh
+  cd parcheador
+  dotnet publish -c Release -r win-x64 -o bin/win-x64
+  dotnet publish -c Release -r linux-x64 -o bin/linux-x64
+  ```
 - [`herramientas/`](herramientas): los scripts con los que se hizo el port. Se publican como referencia: tienen rutas fijas y necesitan archivos de ambos juegos.
 - [`docs/FORMATOS.md`](docs/FORMATOS.md): formatos de archivo y decisiones técnicas.
 

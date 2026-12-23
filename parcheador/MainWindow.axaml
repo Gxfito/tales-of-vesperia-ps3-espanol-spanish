@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="VesperiaEs.MainWindow"
+        Width="720" Height="560" CanResize="False" WindowStartupLocation="CenterScreen" Icon="/icono.ico" Foreground="White">
+  <Window.Background><ImageBrush Source="/fondo.png" Stretch="UniformToFill" AlignmentY="Top" /></Window.Background>
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#5A3888" />
+      <Setter Property="BorderBrush" Value="#AA8CD2" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#7450A8" /></Style>
+    <Style Selector="Button.main">
+      <Setter Property="Background" Value="#EEC87E" />
+      <Setter Property="BorderBrush" Value="#FFF4D6" />
+      <Setter Property="Foreground" Value="#301846" />
+    </Style>
+    <Style Selector="Button.main:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#FFE8AA" /></Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#463460" />
+      <Setter Property="BorderBrush" Value="#604C7C" />
+      <Setter Property="Foreground" Value="#A898BE" />
+    </Style>
+  </Window.Styles>
+  <Grid Margin="27,226,27,10" RowDefinitions="28,8,Auto,4,30,12,40,12,10,12,*,6,Auto">
+    <TextBlock Text="Parche al español latino para PS3" FontSize="17" FontWeight="SemiBold" Foreground="#FFE8B4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    <TextBlock Grid.Row="2" Text="Carpeta del juego (la que contiene PS3_GAME)" />
+    <Grid Grid.Row="4" ColumnDefinitions="*,9,Auto">
+      <TextBox x:Name="Folder" MinHeight="0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="Carpeta del juego" />
+      <Button x:Name="Browse" Grid.Column="2" Click="OnBrowse">Examinar...</Button>
+    </Grid>
+    <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="10">
+      <Button x:Name="Install" Classes="main" FontSize="15" FontWeight="SemiBold" Padding="40,0" Click="OnInstall">Instalar español</Button>
+      <Button x:Name="Remove" Padding="28,0" Click="OnRemove">Quitar el parche</Button>
+    </StackPanel>
+    <ProgressBar x:Name="Bar" Grid.Row="8" Maximum="1000" Height="10" CornerRadius="5" Foreground="#EEC87E" Background="#180E2C" AutomationProperties.Name="Progreso" />
+    <TextBox x:Name="Log" Grid.Row="10" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas,DejaVu Sans Mono,monospace" FontSize="13" AutomationProperties.Name="Registro"
+             Text="Para el juego japonés BLJS10053 en carpeta (no ISO). Puedes arrastrarla aquí arriba.&#10;Compatible con el doblaje al inglés, en cualquier orden.&#10;Cierra el juego y RPCS3 antes de empezar.&#10;" />
+    <TextBlock x:Name="Status" Grid.Row="12" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+    <TextBlock x:Name="VersionText" Grid.Row="12" HorizontalAlignment="Right" Foreground="#CEBCE8" />
+  </Grid>
+</Window>

@@ -1,8 +1,7 @@
-// Tales of Vesperia PS3 (BLJS10053) - parche al español latino. Misma lógica que parchear.py.
-// Compilar: compilar.bat
-using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Drawing2D; using System.IO; using System.IO.Compression; using System.Reflection;
-using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms;
-[assembly: AssemblyTitle("Tales of Vesperia PS3 - Español latino")] [assembly: AssemblyProduct("Tales of Vesperia PS3 - Español latino")] [assembly: AssemblyVersion("1.0.0.0")] [assembly: AssemblyFileVersion("1.0.0.0")] [assembly: AssemblyInformationalVersion("1.0")]
+// Tales of Vesperia PS3 (BLJS10053) - parche al español latino.
+using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Security.Cryptography; using System.Text;
+
+namespace VesperiaEs;
 
 class Fallo : Exception { public Fallo(string m) : base(m) { } }
 
@@ -107,7 +106,7 @@ class Parche {
     string Md5(string p) { using (var m = MD5.Create()) using (var f = File.OpenRead(p)) { var b = new byte[1 << 20]; int k; while ((k = f.Read(b, 0, b.Length)) > 0) { m.TransformBlock(b, 0, k, null, 0); Avance(k); } m.TransformFinalBlock(b, 0, 0); return Hex(m.Hash); } }
     static string Buscar(string c) {
         c = Path.GetFullPath(c.Trim().Trim('"'));
-        foreach (var r in new[] { "", "USRDIR", "PS3_GAME\\USRDIR" }) { var p = r == "" ? c.TrimEnd('\\') : Path.Combine(c, r); if (File.Exists(Path.Combine(p, "chat.svo")) || File.Exists(Path.Combine(p, "map.svo"))) return p; }
+        foreach (var r in new[] { "", "USRDIR", "PS3_GAME/USRDIR" }) { var p = Path.TrimEndingDirectorySeparator(Path.Combine(c, r)); if (File.Exists(Path.Combine(p, "chat.svo")) || File.Exists(Path.Combine(p, "map.svo"))) return p; }
         throw new Fallo("No encuentro el juego en esa carpeta. Elige la que contiene PS3_GAME.");
     }
     static string Raiz(string u) { var p = Path.GetDirectoryName(u); return Path.GetFileName(p).ToUpperInvariant() == "PS3_GAME" ? Path.GetDirectoryName(p) : p; }
@@ -162,13 +161,23 @@ class Parche {
             B.BE(x.pre, x.hs + x.n * x.es, p); o.Position = 0; o.Write(x.pre, 0, x.pre.Length);
         }
     }
+    /// <summary>El doblaje cambia la animación de cada skit y el tamaño de la voz: si no coinciden con el respaldo, se instaló después.</summary>
+    static bool MismasVoces(string p, string respaldo) {
+        using (var f = File.OpenRead(p)) using (var g = File.OpenRead(respaldo)) {
+            var x = new Indice(f); var y = new Indice(g); if (x.n != y.n) return false;
+            for (int i = 0; i < x.n; i++) if (x.nom[i].StartsWith("VC") && x.nom[i].EndsWith("J.DAT")) {
+                f.Position = x.a[i]; g.Position = y.a[i]; Tlzc t = new Tlzc(B.Leer(f, x.s[i])), v = new Tlzc(B.Leer(g, y.s[i])); Subs q = new Subs(t), w = new Subs(v); if (q.n != w.n) return false;
+                for (int k = 0; k < q.n; k++) if (k != q.i && q.s[k] != w.s[k]) return false; if (!B.Igual(t.Leer(q.a[0], q.a[0] + q.s[0]), v.Leer(w.a[0], w.a[0] + w.s[0]))) return false;
+            }
+        } return true;
+    }
     static void Guardar(string u, string resp, string n) {
         var d = Path.Combine(resp, n); if (File.Exists(d)) { int k = 1; while (File.Exists(d + ".anterior" + k)) k++; File.Move(d, d + ".anterior" + k); } File.Move(Path.Combine(u, n), d);
     }
     public void Instalar(string carpeta) {
         string u = Buscar(carpeta), resp = Path.Combine(Raiz(u), RESP), sfo = Path.Combine(Path.GetDirectoryName(u), "PARAM.SFO");
         if (File.Exists(sfo) && !Encoding.ASCII.GetString(File.ReadAllBytes(sfo)).Contains("BLJS10053")) throw new Fallo("Este juego no es BLJS10053 (la versión japonesa de PS3).");
-        string dat = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "parche_es.dat"); if (!File.Exists(dat)) throw new Fallo("Falta parche_es.dat junto al parcheador.\nExtrae el zip completo antes de abrirlo.");
+        string dat = Path.Combine(AppContext.BaseDirectory, "parche_es.dat"); if (!File.Exists(dat)) throw new Fallo("Falta parche_es.dat junto al parcheador.\nExtrae el zip completo antes de abrirlo.");
         using (var z = ZipFile.OpenRead(dat)) {
             var L = new List<string[]>(); foreach (var l in Encoding.UTF8.GetString(Entrada(z, "lista.txt")).Split('\n')) if (l.Trim() != "") L.Add(l.Trim().Split(' ')); var S = LeerSkits(z); var hacer = new List<string[]>(); di("Comprobando los archivos del juego...");
             hecho = 0; total = 0; foreach (var x in L) { var p = Path.Combine(u, x[1]); if (!File.Exists(p) && File.Exists(Path.Combine(resp, x[1]))) File.Move(Path.Combine(resp, x[1]), p); if (!File.Exists(p)) throw new Fallo("Falta el archivo " + x[1]); if (x[0] != "skits") total += new FileInfo(p).Length; }
@@ -183,7 +192,7 @@ class Parche {
             }
             if (hacer.Count == 0) { av(1000); di("El juego ya está en español. No hay nada que hacer."); return; }
             long falta = 0; total = 0; hecho = 0; foreach (var x in hacer) { long t = x[0] != "skits" ? long.Parse(x[x.Length - 2]) : new FileInfo(Path.Combine(u, x[1])).Length; total += t; falta += t + (x[0] == "skits" ? 150L << 20 : 0); }
-            long libre = long.MaxValue; try { libre = new DriveInfo(Path.GetPathRoot(u)).AvailableFreeSpace; } catch (ArgumentException) { }
+            long libre = long.MaxValue; try { libre = new DriveInfo(u).AvailableFreeSpace; } catch (ArgumentException) { }
             if (libre < falta + (50L << 20)) throw new Fallo(string.Format("Falta espacio en el disco: hacen falta {0:F1} GB y hay {1:F1} GB.", falta / 1e9, libre / 1e9));
             Directory.CreateDirectory(resp);
             try {
@@ -197,72 +206,9 @@ class Parche {
         av(1000); di("Listo: el juego está en español.\nLos archivos anteriores están en " + resp);
     }
     public void Restaurar(string carpeta) {
-        string u = Buscar(carpeta), resp = Path.Combine(Raiz(u), RESP); int c = 0;
+        string u = Buscar(carpeta), resp = Path.Combine(Raiz(u), RESP), chat = Path.Combine(u, "chat.svo"), rc = Path.Combine(resp, "chat.svo"); int c = 0;
+        if (File.Exists(rc) && File.Exists(chat) && !MismasVoces(chat, rc)) throw new Fallo("El doblaje se instaló después de este parche.\nQuita primero el doblaje, luego el español, y vuelve a instalar el doblaje.\nNo se ha cambiado nada.");
         if (Directory.Exists(resp)) foreach (var f in Directory.GetFiles(resp)) { var n = Path.GetFileName(f); if (n.Contains(".anterior")) continue; var p = Path.Combine(u, n); if (File.Exists(p)) File.Delete(p); File.Move(f, p); di("  restaurado " + n); c++; }
         if (c == 0) throw new Fallo("No hay respaldo que restaurar en este juego."); if (Directory.GetFileSystemEntries(resp).Length == 0) Directory.Delete(resp); av(1000); di("Listo: el juego está como antes del parche.");
-    }
-}
-
-class Boton : Button {
-    bool enc, pul; readonly bool principal;
-    public Boton(string t, bool p, int x, int y, int w, int h) { Text = t; principal = p; SetBounds(x, y, w, h); SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; Cursor = Cursors.Hand; }
-    protected override void OnMouseEnter(EventArgs e) { enc = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { enc = pul = false; Invalidate(); base.OnMouseLeave(e); }
-    protected override void OnMouseDown(MouseEventArgs e) { pul = true; Invalidate(); base.OnMouseDown(e); }
-    protected override void OnMouseUp(MouseEventArgs e) { pul = false; Invalidate(); base.OnMouseUp(e); }
-    protected override void OnPaint(PaintEventArgs e) {
-        InvokePaintBackground(this, e); var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; var r = new Rectangle(0, 0, Width - 1, Height - 1); Color a, b, l, t;
-        if (principal) { a = Color.FromArgb(255, 232, 170); b = Color.FromArgb(222, 168, 84); l = Color.FromArgb(255, 244, 214); t = Color.FromArgb(48, 24, 70); } else { a = Color.FromArgb(104, 70, 150); b = Color.FromArgb(74, 44, 114); l = Color.FromArgb(170, 140, 210); t = Color.White; }
-        if (enc && Enabled) { a = ControlPaint.Light(a, .25f); b = ControlPaint.Light(b, .25f); } if (pul) { var c = a; a = b; b = c; }
-        if (!Enabled) { a = b = Color.FromArgb(70, 52, 96); l = Color.FromArgb(96, 76, 124); t = Color.FromArgb(168, 152, 190); }
-        using (var p = Forma(r, 7)) using (var q = new LinearGradientBrush(r, a, b, 90f)) using (var n = new Pen(l)) { g.FillPath(q, p); g.DrawPath(n, p); }
-        if (Focused && ShowFocusCues) using (var p = Forma(Rectangle.Inflate(r, -3, -3), 5)) using (var n = new Pen(t) { DashStyle = DashStyle.Dot }) g.DrawPath(n, p);
-        TextRenderer.DrawText(g, Text, Font, r, t, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-    }
-    public static GraphicsPath Forma(Rectangle r, int k) { var p = new GraphicsPath(); int d = 2 * k; p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
-}
-class Barra : Control {
-    int v; public int Value { get { return v; } set { if (v != value) { v = value; Invalidate(); } } }
-    public Barra() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; TabStop = false; }
-    protected override void OnPaint(PaintEventArgs e) {
-        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; var r = new Rectangle(0, 0, Width - 1, Height - 1);
-        using (var p = Boton.Forma(r, 5)) using (var b = new SolidBrush(Color.FromArgb(24, 14, 44))) using (var n = new Pen(Color.FromArgb(130, 100, 176))) { g.FillPath(b, p); g.DrawPath(n, p); }
-        int w = (int)((r.Width - 4L) * v / 1000); if (w > 10) { var q = new Rectangle(2, 2, w, r.Height - 4); using (var p = Boton.Forma(q, 4)) using (var b = new LinearGradientBrush(q, Color.FromArgb(170, 120, 230), Color.FromArgb(255, 220, 150), 0f)) g.FillPath(b, p); }
-    }
-}
-class Ventana : Form {
-    public const string Version = "1.0"; TextBox ruta = new TextBox(), log = new TextBox(); Boton bus, ins, res; Barra bar = new Barra(); bool ocupado;
-    static Stream Recurso(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }
-    public Ventana() {
-        Text = "Tales of Vesperia PS3 - Español latino v" + Version; Font = new Font("Segoe UI", 9.75f); AutoScaleMode = AutoScaleMode.None; ClientSize = new Size(720, 560); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; AllowDrop = true; DoubleBuffered = true;
-        BackColor = Color.FromArgb(48, 28, 80); ForeColor = Color.White; BackgroundImage = Image.FromStream(Recurso("fondo.png")); BackgroundImageLayout = ImageLayout.None; Icon = new Icon(Recurso("icono.ico"));
-        var sub = new Label { Text = "Parche al español latino para PS3", TextAlign = ContentAlignment.MiddleCenter, BackColor = Color.Transparent, ForeColor = Color.FromArgb(255, 232, 180), Font = new Font("Segoe UI Semibold", 12.5f), Bounds = new Rectangle(0, 204, 720, 28) };
-        var t = new Label { Text = "Carpeta del juego (la que contiene PS3_GAME). También puedes arrastrarla aquí.", AutoSize = true, BackColor = Color.Transparent, Location = new Point(24, 244) };
-        ruta.SetBounds(27, 270, 548, 26); ruta.BorderStyle = BorderStyle.FixedSingle; ruta.BackColor = Color.FromArgb(32, 20, 56); ruta.ForeColor = Color.White; ruta.AccessibleName = "Carpeta del juego";
-        bus = new Boton("Examinar...", false, 584, 268, 109, 29); ins = new Boton("Instalar español", true, 27, 310, 200, 40); ins.Font = new Font("Segoe UI Semibold", 11f); res = new Boton("Quitar el parche", false, 237, 310, 160, 40); bar.SetBounds(27, 364, 666, 16);
-        log.Multiline = true; log.TabStop = false; log.ReadOnly = true; log.BorderStyle = BorderStyle.FixedSingle; log.BackColor = Color.FromArgb(28, 17, 50); log.ForeColor = Color.FromArgb(236, 228, 248); log.ScrollBars = ScrollBars.Vertical; log.SetBounds(27, 392, 666, 132); log.Font = new Font("Consolas", 9.5f); log.AccessibleName = "Registro";
-        log.Text = "Para la versión japonesa BLJS10053 en carpeta (no ISO).\r\nCierra el juego y RPCS3 antes de empezar.\r\n";
-        var ver = new Label { Text = "Versión " + Version, TextAlign = ContentAlignment.MiddleRight, BackColor = Color.Transparent, ForeColor = Color.FromArgb(206, 188, 232), Bounds = new Rectangle(493, 530, 200, 22) }; Controls.AddRange(new Control[] { sub, t, ruta, bus, ins, res, bar, log, ver });
-        bus.Click += delegate { using (var d = new FolderBrowserDialog { Description = "Elige la carpeta que contiene PS3_GAME" }) if (d.ShowDialog(this) == DialogResult.OK) ruta.Text = d.SelectedPath; };
-        ins.Click += delegate { Correr(true); }; res.Click += delegate { Correr(false); };
-        DragEnter += (s, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy; }; DragDrop += (s, e) => { if (!ocupado) ruta.Text = ((string[])e.Data.GetData(DataFormats.FileDrop))[0]; };
-        FormClosing += (s, e) => { if (ocupado) { e.Cancel = true; MessageBox.Show(this, "Espera a que termine.", Text); } };
-    }
-    void Di(string s) { BeginInvoke((Action)(() => log.AppendText(s.Replace("\n", "\r\n") + "\r\n"))); }
-    void Correr(bool poner) {
-        if (ruta.Text.Trim() == "") { MessageBox.Show(this, "Elige primero la carpeta del juego.", Text); return; }
-        string c = ruta.Text; log.Clear(); bar.Value = 0; Activo(false);
-        new Thread(() => {
-            string error = null; try { var p = new Parche(Di, v => BeginInvoke((Action)(() => bar.Value = v))); if (poner) p.Instalar(c); else p.Restaurar(c); }
-            catch (Exception e) { error = e.Message; Di("\nERROR: " + e.Message); }
-            BeginInvoke((Action)(() => { Activo(true); MessageBox.Show(this, error ?? (poner ? "El juego está en español." : "El juego está como antes."), Text, MessageBoxButtons.OK, error == null ? MessageBoxIcon.Information : MessageBoxIcon.Error); }));
-        }) { IsBackground = true }.Start();
-    }
-    void Activo(bool a) { ocupado = !a; ruta.Enabled = bus.Enabled = ins.Enabled = res.Enabled = a; }
-    [STAThread] static int Main(string[] a) {
-        if (a.Length == 3 && (a[0] == "/instalar" || a[0] == "/restaurar")) {      // sin ventana: /instalar <carpeta> <registro.txt>
-            using (var w = new StreamWriter(a[2])) try { var p = new Parche(w.WriteLine, delegate { }); if (a[0] == "/instalar") p.Instalar(a[1]); else p.Restaurar(a[1]); return 0; } catch (Exception e) { w.WriteLine("ERROR: " + e.Message); return 1; }
-        }
-        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new Ventana()); return 0;
     }
 }
