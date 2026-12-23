@@ -26,7 +26,7 @@ if __name__ == '__main__':
         jo = skits(ex, 'A'); jes = skits(ex, 'output/es' + U + 'chat.svo'); print(len(jo), 'skits', flush=True)
         a = h.submit(dub, 'A', '1 doblaje'); b = h.submit(es, 'B', '1 español'); ok(b.result()[0] == 0, 'B español'); fb = foto('B')
         ok(all(fb['USRDIR' + os.sep + f] == m for f, m in esp.items()), 'B: los 6 archivos son los del port'); ok(skits(ex, 'B') == jes, 'B: skits = los del port')
-        ok({f for f in fb if fb[f] != orig[f]} == {'USRDIR' + os.sep + f for f in [*esp, 'chat.svo', 'EBOOT.BIN']}, 'B: solo cambian los 8 archivos'); ok(a.result()[0] == 0, 'A doblaje'); fa = foto('A')
+        ok({f for f in fb if fb[f] != orig[f]} == {'USRDIR' + os.sep + f for f in [*esp, 'chat.svo', 'EBOOT.BIN']} | {'PARAM.SFO'}, 'B: solo cambian los 8 archivos y el nombre'); ok(fb['PARAM.SFO'] == '35adc32bf4344cfed46f69e770345c24', 'B: PARAM.SFO igual que el del parche ingles'); ok(a.result()[0] == 0, 'A doblaje'); fa = foto('A')
         b = h.submit(dub, 'B', '2 doblaje'); a = h.submit(es, 'A', '2 español'); ok(a.result()[0] == 0, 'A español encima del doblaje'); ok(b.result()[0] == 0, 'B doblaje encima del español')
         a = h.submit(foto, 'A'); b = h.submit(foto, 'B'); fa2, fb2 = a.result(), b.result(); ok(all(fa2[f] == fb2[f] for f in fa2 if not f.endswith('chat.svo')), 'mismo juego en los dos ordenes'); ja, jb = skits(ex, 'A'), skits(ex, 'B')
         ok(ja == jb, 'chat.svo: mismo contenido en los dos ordenes'); ok(all(ja[k][3] == jes[k][3] for k in ja), 'subtitulos en español'); ok(sum(ja[k][4] != jo[k][4] for k in ja) == len(ja), 'voces inglesas en todos')

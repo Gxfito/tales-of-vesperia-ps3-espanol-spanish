@@ -68,6 +68,20 @@ def push_de():
         _c['push'] = {}
         for r, m, v in A.texturas(tex.svo_read(B.DE + 'effect.svo', 'E_A101_TITLE.DAT')): _c['push'].update(de_nombres(m, v))
     return _c['push']
+LETRA = {'Á': (64, 560, 0), 'Ó': (384, 640, 0), 'ñ': (0, 800, 1)}      # sitio en la hoja de la DE (el doble de grande) y puntos que se corre a la izquierda
+SITIO = {'&': (352, 200), 'Q': (64, 40), 'z': (384, 120)}      # tabla del EBOOT en 0x73B6F8: 74 x (caracter, ancho, x, y), alto 36
+def letra_combate(t, v, de):
+    """dibuja las letras espanolas en los huecos de B.HUECO_COMBATE; solo cambia los bloques de esas casillas, en todos los mipmaps"""
+    im = Q.leer(t, bytes(v), 0)
+    for c, h in B.HUECO_COMBATE.items():
+        x, y, dx = LETRA[c]; g = Q.reduce(de.crop((x, y, x + 64, y + 72)), 32, 36); o = Image.new('RGBA', (32, 40), (60, 60, 60, 0)); o.paste(g.crop((dx, 0, 32, 36)), (0, 0)); im.paste(o, SITIO[h])
+    for p, w, h in Q.niveles(t):
+        b = Q.nivel(Q.reduce(im, w, h), Q.F[t['fmt']]); k = 512 // w; n = -(-w // 4)
+        for x, y in SITIO.values():
+            for f in range(y // k // 4, -(-(y + 40) // k // 4)):
+                for c in range(x // k // 4, -(-(x + 32) // k // 4)):
+                    q = (f * n + c) * 16
+                    if q < len(b) and c < n: v[p + q:p + q + 16] = b[q:q + 16]
 def svo(src, rep, dst):
     """reescribe un .svo con archivos cambiados {nombre: bytes}; sin cambios sale identico"""
     with open(src, 'rb') as f, open(dst, 'wb') as out:
@@ -129,6 +143,7 @@ def ui():
         if n + '.TXM' not in id_: continue
         m, v = img.ui_load(B.P + 'UI.svo', n, ip); D = de_nombres(*img.ui_load(B.DE + 'UI.svo', n, id_)); w = None
         for t in tex.txm(m):
+            if t['name'] == 'U_MENUBTLFONT00': w = bytearray(v) if w is None else w; letra_combate(t, w, nsp(D, t['name'])); continue
             x = elegir(t['name'], D, t, v)
             if x is None: continue
             w = bytearray(v) if w is None else w; e = Q.poner(t, w, x); hechos += 1; print(n, t['name'], round(e, 2))

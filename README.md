@@ -20,6 +20,9 @@ Parche que lleva la traducción oficial al español latino de *Tales of Vesperia
 - Menús, objetos, artes, habilidades, misiones y sinopsis
 - Imágenes: título, fin de partida, tutoriales, minijuegos y rótulos de zonas
 - Nombres de las partidas guardadas, con sus tildes
+- Nombre del juego en el menú de la PS3: "Tales of Vesperia" en vez del japonés
+
+También separa unas 40 palabras o frases que en la Definitive Edition salen pegadas ("alcorazón", "armaspor").
 
 Las voces no se tocan: siguen en japonés, o en inglés si instalas el doblaje.
 
@@ -43,6 +46,8 @@ Descarga el zip desde **Releases** y extráelo completo.
 **Linux (64 bits):** lo mismo con `Parchear (Linux)`. Si no abre, ejecuta antes `chmod +x "Parchear (Linux)"`.
 
 `parche_es.dat` tiene que quedar junto al programa.
+
+**Si ya tenías instalada una versión anterior de este parche,** pulsa primero **Quitar el parche** con cualquiera de las dos y luego instala la nueva.
 
 **Sin ventana:** el último dato es un archivo donde se escriben los mensajes.
 

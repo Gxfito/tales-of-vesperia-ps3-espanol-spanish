@@ -14,6 +14,7 @@ CÓMO INSTALARLO
    Linux (64 bits): abre "Parchear (Linux)". Si no abre, ejecuta antes:
      chmod +x "Parchear (Linux)"
 3. Elige la carpeta que contiene PS3_GAME y pulsa "Instalar español".
+Si ya tenías una versión anterior de este parche, pulsa antes "Quitar el parche".
 
 SIN VENTANA (el último dato es un archivo donde se escriben los mensajes)
   "./Parchear (Linux)" /instalar "/ruta/del/juego" registro.txt

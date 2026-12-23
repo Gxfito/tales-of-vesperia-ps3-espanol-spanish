@@ -4,7 +4,7 @@ Base: copia de seguridad japonesa. Lo que la DE no tiene en espanol: texto del p
 import sys, os, struct, json, re, collections, time
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import scenario as S, stringdic as D, fps4, tex, es_enc as E, escenas as X, codigos as C, batalla as T, arbol as A, tlzc_enc, anchos as AN, instalacion, cortes
+import scenario as S, stringdic as D, fps4, tex, es_enc as E, escenas as X, codigos as C, batalla as T, arbol as A, tlzc_enc, anchos as AN, instalacion, cortes, pegadas
 from build_prueba import compress, G, P, DE, FMT
 J = G + 'Backup version japonesa original/PS3_GAME/USRDIR/'
 OUT = 'output/es/PS3_GAME/USRDIR/'
@@ -17,7 +17,8 @@ def conocidos():
     for v in X.cargar()['ps3'].values():
         for x in v or []: c |= set(C.BOT.findall(x[5]))
     return c
-LETRA_COMBATE = range(180047, 180058)      # resultados y contador de golpes: U_MENUBTLFONT00 no tiene tildes (se dibujan con 0x28CCF8)
+LETRA_COMBATE = range(180047, 180058)      # resultados y contador de golpes: se dibujan con 0x28CCF8, que solo conoce 74 caracteres ASCII
+HUECO_COMBATE = {'Á': '&', 'Ó': 'Q', 'ñ': 'z'}      # caracteres que esos textos no usan y miden igual; build_img.letra_combate dibuja ahi la letra espanola
 def utf8(b):
     try: b.decode('utf8'); return True
     except UnicodeError: return False
@@ -32,7 +33,7 @@ def diccionario(K):
         if len(q) == 1:
             t = next(iter(q))
             if t.lower() != b.decode('cp932', 'replace').strip().lower() and (not t.isupper() or b.isupper()): es[g] = (t + '\n' * b.endswith(b'\n')).encode('utf8')
-    for g in LETRA_COMBATE: es[g] = ''.join(E.base(x) if x in E.MAPA else x for x in es[g].decode('utf8')).encode()
+    for g in LETRA_COMBATE: s = es[g].decode('utf8'); assert not set(HUECO_COMBATE.values()) & set(s); es[g] = s.translate(str.maketrans(HUECO_COMBATE)).encode('ascii')
     ts, = struct.unpack_from('>I', dj, 0xC); d = bytearray(dj[:ts]); txt = bytearray(0x20); vis = {b'': 0}; c = collections.Counter(); resto = []
     for a, b in zip(lj, lp):
         assert a[0] == b[0]
@@ -136,7 +137,7 @@ def _skit(a):
 OUT_SK = 'trabajo/skits/'
 def skits(K):
     import build_chat; os.makedirs(OUT_SK, exist_ok=True); ix = tex.svo_index(J + 'chat.svo'); R = json.load(open('trabajo/chat.json', encoding='utf8'))
-    job = [(n, ix[n], [(y[1], x[1]) for x, y in zip(a, b)], K) for n, a, b in R]
+    job = [(n, ix[n], [(pegadas.separar(y[1]), x[1]) for x, y in zip(a, b)], K) for n, a, b in R]
     with Pool(6) as p: r = p.map(_skit, job, chunksize=4)
     print('skits', len(r), 'crecimiento max', max(x[1] for x in r), 'repartidas', sum(x[2] for x in r), flush=True)
     build_chat.build_chat(J + 'chat.svo', OUT_SK, OUT + 'chat.svo')

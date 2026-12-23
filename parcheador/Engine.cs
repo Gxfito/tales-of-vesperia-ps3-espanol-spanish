@@ -110,6 +110,20 @@ class Parche {
         throw new Fallo("No encuentro el juego en esa carpeta. Elige la que contiene PS3_GAME.");
     }
     static string Raiz(string u) { var p = Path.GetDirectoryName(u); return Path.GetFileName(p).ToUpperInvariant() == "PS3_GAME" ? Path.GetDirectoryName(p) : p; }
+    /// <summary>PARAM.SFO está en PS3_GAME; los demás archivos, en USRDIR.</summary>
+    static string Sitio(string u, string n) { return Path.Combine(n.StartsWith("PARAM.SFO") ? Path.GetDirectoryName(u) : u, n); }
+    /// <summary>Copia de PARAM.SFO con el nombre del juego en letras latinas; lo demás queda igual.</summary>
+    static byte[] Titulo(byte[] r) {
+        var d = (byte[])r.Clone(); var t = Encoding.UTF8.GetBytes("Tales of Vesperia\0");
+        if (d.Length < 20 || d[0] != 0 || d[1] != 'P' || d[2] != 'S' || d[3] != 'F') throw new Fallo("PARAM.SFO no es válido");
+        int claves = BitConverter.ToInt32(d, 8), datos = BitConverter.ToInt32(d, 12), n = BitConverter.ToInt32(d, 16);
+        for (int i = 0; i < n; i++) {
+            int e = 20 + 16 * i, k = claves + BitConverter.ToUInt16(d, e), max = BitConverter.ToInt32(d, e + 8), p = datos + BitConverter.ToInt32(d, e + 12);
+            if (Encoding.ASCII.GetString(d, k, 6) != "TITLE\0") continue;
+            if (max < t.Length) break; Array.Clear(d, p, max); t.CopyTo(d, p); B.LE(d, e + 4, t.Length); return d;
+        }
+        throw new Fallo("PARAM.SFO no tiene el nombre del juego");
+    }
     static byte[] Entrada(ZipArchive z, string n) { var e = z.GetEntry(n); if (e == null) throw new Fallo("parche_es.dat está dañado"); using (var s = e.Open()) return B.Leer(s, e.Length); }
     void Delta(ZipArchive z, string n, string viejo, string nuevo, string suma) {
         var ops = Entrada(z, n + ".ops"); var b = new byte[1 << 20];
@@ -172,18 +186,19 @@ class Parche {
         } return true;
     }
     static void Guardar(string u, string resp, string n) {
-        var d = Path.Combine(resp, n); if (File.Exists(d)) { int k = 1; while (File.Exists(d + ".anterior" + k)) k++; File.Move(d, d + ".anterior" + k); } File.Move(Path.Combine(u, n), d);
+        var d = Path.Combine(resp, n); if (File.Exists(d)) { int k = 1; while (File.Exists(d + ".anterior" + k)) k++; File.Move(d, d + ".anterior" + k); } File.Move(Sitio(u, n), d);
     }
     public void Instalar(string carpeta) {
         string u = Buscar(carpeta), resp = Path.Combine(Raiz(u), RESP), sfo = Path.Combine(Path.GetDirectoryName(u), "PARAM.SFO");
         if (File.Exists(sfo) && !Encoding.ASCII.GetString(File.ReadAllBytes(sfo)).Contains("BLJS10053")) throw new Fallo("Este juego no es BLJS10053 (la versión japonesa de PS3).");
         string dat = Path.Combine(AppContext.BaseDirectory, "parche_es.dat"); if (!File.Exists(dat)) throw new Fallo("Falta parche_es.dat junto al parcheador.\nExtrae el zip completo antes de abrirlo.");
         using (var z = ZipFile.OpenRead(dat)) {
-            var L = new List<string[]>(); foreach (var l in Encoding.UTF8.GetString(Entrada(z, "lista.txt")).Split('\n')) if (l.Trim() != "") L.Add(l.Trim().Split(' ')); var S = LeerSkits(z); var hacer = new List<string[]>(); di("Comprobando los archivos del juego...");
-            hecho = 0; total = 0; foreach (var x in L) { var p = Path.Combine(u, x[1]); if (!File.Exists(p) && File.Exists(Path.Combine(resp, x[1]))) File.Move(Path.Combine(resp, x[1]), p); if (!File.Exists(p)) throw new Fallo("Falta el archivo " + x[1]); if (x[0] != "skits") total += new FileInfo(p).Length; }
+            var L = new List<string[]>(); foreach (var l in Encoding.UTF8.GetString(Entrada(z, "lista.txt")).Split('\n')) if (l.Trim() != "") L.Add(l.Trim().Split(' ')); if (File.Exists(sfo) || File.Exists(Path.Combine(resp, "PARAM.SFO"))) L.Add(new[] { "titulo", "PARAM.SFO" }); var S = LeerSkits(z); var hacer = new List<string[]>(); di("Comprobando los archivos del juego...");
+            hecho = 0; total = 0; foreach (var x in L) { var p = Sitio(u, x[1]); if (!File.Exists(p) && File.Exists(Path.Combine(resp, x[1]))) File.Move(Path.Combine(resp, x[1]), p); if (!File.Exists(p)) throw new Fallo("Falta el archivo " + x[1]); if (x[0] != "skits") total += new FileInfo(p).Length; }
             foreach (var x in L) {
-                string n = x[1], p = Path.Combine(u, n); bool listo;
+                string n = x[1], p = Sitio(u, n); bool listo;
                 if (x[0] == "skits") listo = SkitsListos(p, S);
+                else if (x[0] == "titulo") { var d = File.ReadAllBytes(p); listo = B.Igual(d, Titulo(d)); }
                 else {
                     long t = new FileInfo(p).Length; string m = t == long.Parse(x[x.Length - 2]) || t == long.Parse(x[2]) ? Md5(p) : ""; listo = m == x[x.Length - 1];
                     if (x[0] == "delta" && !listo && m != x[3]) throw new Fallo(n + " no es el original japonés.\nEste parche necesita la versión japonesa sin otros parches de texto (el doblaje sí es compatible).\nNo se ha cambiado nada.");
@@ -191,24 +206,24 @@ class Parche {
                 di("  " + n.PadRight(13) + " " + (listo ? "ya está en español" : "listo para parchear")); if (!listo) hacer.Add(x);
             }
             if (hacer.Count == 0) { av(1000); di("El juego ya está en español. No hay nada que hacer."); return; }
-            long falta = 0; total = 0; hecho = 0; foreach (var x in hacer) { long t = x[0] != "skits" ? long.Parse(x[x.Length - 2]) : new FileInfo(Path.Combine(u, x[1])).Length; total += t; falta += t + (x[0] == "skits" ? 150L << 20 : 0); }
+            long falta = 0; total = 0; hecho = 0; foreach (var x in hacer) { long t = x.Length > 2 ? long.Parse(x[x.Length - 2]) : new FileInfo(Sitio(u, x[1])).Length; total += t; falta += t + (x[0] == "skits" ? 150L << 20 : 0); }
             long libre = long.MaxValue; try { libre = new DriveInfo(u).AvailableFreeSpace; } catch (ArgumentException) { }
             if (libre < falta + (50L << 20)) throw new Fallo(string.Format("Falta espacio en el disco: hacen falta {0:F1} GB y hay {1:F1} GB.", falta / 1e9, libre / 1e9));
             Directory.CreateDirectory(resp);
             try {
                 foreach (var x in hacer) {      // primero se crean y comprueban todos; solo después se cambian
-                    string n = x[1], p = Path.Combine(u, n), t = p + ".nuevo"; di("Creando " + n + "...");
-                    if (x[0] == "delta") Delta(z, n, p, t, x[x.Length - 1]); else if (x[0] == "skits") Skits(p, t, S); else { File.WriteAllBytes(t, Entrada(z, n)); if (Md5(t) != x[x.Length - 1]) throw new Fallo(n + ": el resultado no es el esperado"); }
+                    string n = x[1], p = Sitio(u, n), t = p + ".nuevo"; di("Creando " + n + "...");
+                    if (x[0] == "delta") Delta(z, n, p, t, x[x.Length - 1]); else if (x[0] == "skits") Skits(p, t, S); else if (x[0] == "titulo") File.WriteAllBytes(t, Titulo(File.ReadAllBytes(p))); else { File.WriteAllBytes(t, Entrada(z, n)); if (Md5(t) != x[x.Length - 1]) throw new Fallo(n + ": el resultado no es el esperado"); }
                 }
-                foreach (var x in hacer) { Guardar(u, resp, x[1]); File.Move(Path.Combine(u, x[1] + ".nuevo"), Path.Combine(u, x[1])); }
-            } finally { foreach (var x in hacer) { var t = Path.Combine(u, x[1] + ".nuevo"); if (File.Exists(t)) File.Delete(t); } }
+                foreach (var x in hacer) { Guardar(u, resp, x[1]); File.Move(Sitio(u, x[1] + ".nuevo"), Sitio(u, x[1])); }
+            } finally { foreach (var x in hacer) { var t = Sitio(u, x[1] + ".nuevo"); if (File.Exists(t)) File.Delete(t); } }
         }
         av(1000); di("Listo: el juego está en español.\nLos archivos anteriores están en " + resp);
     }
     public void Restaurar(string carpeta) {
         string u = Buscar(carpeta), resp = Path.Combine(Raiz(u), RESP), chat = Path.Combine(u, "chat.svo"), rc = Path.Combine(resp, "chat.svo"); int c = 0;
         if (File.Exists(rc) && File.Exists(chat) && !MismasVoces(chat, rc)) throw new Fallo("El doblaje se instaló después de este parche.\nQuita primero el doblaje, luego el español, y vuelve a instalar el doblaje.\nNo se ha cambiado nada.");
-        if (Directory.Exists(resp)) foreach (var f in Directory.GetFiles(resp)) { var n = Path.GetFileName(f); if (n.Contains(".anterior")) continue; var p = Path.Combine(u, n); if (File.Exists(p)) File.Delete(p); File.Move(f, p); di("  restaurado " + n); c++; }
+        if (Directory.Exists(resp)) foreach (var f in Directory.GetFiles(resp)) { var n = Path.GetFileName(f); if (n.Contains(".anterior")) continue; var p = Sitio(u, n); if (File.Exists(p)) File.Delete(p); File.Move(f, p); di("  restaurado " + n); c++; }
         if (c == 0) throw new Fallo("No hay respaldo que restaurar en este juego."); if (Directory.GetFileSystemEntries(resp).Length == 0) Directory.Delete(resp); av(1000); di("Listo: el juego está como antes del parche.");
     }
 }
