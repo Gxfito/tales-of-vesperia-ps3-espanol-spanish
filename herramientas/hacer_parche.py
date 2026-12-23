@@ -1,7 +1,7 @@
 """Reune trabajo/delta, los subtitulos de los skits y el EBOOT firmado del zip del usuario en parcheador/parche_es.dat"""
 import sys, os, struct, zipfile, hashlib, glob; sys.path[:0] = ['tools', 'parcheador']
 import parchear as P
-O = 'output/es/PS3_GAME/USRDIR/'; Z = zipfile.ZipFile(glob.glob('output/*.zip')[0]); eb = Z.read('PS3_GAME/USRDIR/EBOOT.BIN'); assert eb[:4] == b'SCE\0'
+O = 'output/es/PS3_GAME/USRDIR/'; Z = zipfile.ZipFile(glob.glob('output/*(BLJS10053).zip')[0]); eb = Z.read('PS3_GAME/USRDIR/EBOOT.BIN'); assert eb[:4] == b'SCE\0'
 S = b''; n = 0
 with open(O + 'chat.svo', 'rb') as f:
     for nm, a, s in P.indice(f)[1]:

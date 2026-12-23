@@ -17,9 +17,22 @@ def conocidos():
     for v in X.cargar()['ps3'].values():
         for x in v or []: c |= set(C.BOT.findall(x[5]))
     return c
+LETRA_COMBATE = range(180047, 180058)      # resultados y contador de golpes: U_MENUBTLFONT00 no tiene tildes (se dibujan con 0x28CCF8)
+def utf8(b):
+    try: b.decode('utf8'); return True
+    except UnicodeError: return False
 def diccionario(K):
     svo, o, sz, dj = dic(J); lj, lp = D.load(dj), D.load(dic(P)[3])
-    es = {g: b for g, a, b, *_ in D.load(rd(DE + 'language/string_dic_ESN.so')) if b}
+    de = D.load(rd(DE + 'language/string_dic_ESN.so')); es = {g: b for g, a, b, *_ in de if b and utf8(b)}      # lo que no es utf8 es japones sin traducir
+    igual = collections.defaultdict(set)       # la DE cambio el numero de algunos textos: vale si el ingles es el mismo y solo tiene una traduccion
+    for g, a, b, *_ in de:
+        if a and b: igual[a.decode('utf8', 'replace').strip().lower()].add(b.decode('utf8', 'replace').strip())
+    for g, b, *_ in lp:
+        q = igual.get(b.decode('cp932', 'replace').strip().lower(), ()) if b and g is not None and g not in es else ()
+        if len(q) == 1:
+            t = next(iter(q))
+            if t.lower() != b.decode('cp932', 'replace').strip().lower() and (not t.isupper() or b.isupper()): es[g] = (t + '\n' * b.endswith(b'\n')).encode('utf8')
+    for g in LETRA_COMBATE: es[g] = ''.join(E.base(x) if x in E.MAPA else x for x in es[g].decode('utf8')).encode()
     ts, = struct.unpack_from('>I', dj, 0xC); d = bytearray(dj[:ts]); txt = bytearray(0x20); vis = {b'': 0}; c = collections.Counter(); resto = []
     for a, b in zip(lj, lp):
         assert a[0] == b[0]

@@ -63,6 +63,7 @@ Es compatible con mi [parche de doblaje al inglés](https://github.com/Gxfito/ta
 
 ## Problemas conocidos
 
+- En los combates, "Daño", "BONIFICACIÓN" y "COMBO MÁX." salen sin tilde ni ñ: la letra que usa esa parte del juego no las tiene.
 - Algunos diálogos tienen palabras pegadas. Es un error de la traducción oficial.
 - No uses la opción de instalar datos del juego.
 
