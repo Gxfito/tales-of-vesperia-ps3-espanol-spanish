@@ -57,16 +57,6 @@ Pulsa **Quitar el parche**.
 
 Los archivos anteriores se guardan en `_RESPALDO_ESPANOL`, junto a `PS3_GAME`. Si borras esa carpeta no podrás deshacerlo.
 
-## Compatibilidad con el doblaje al inglés
-
-Es compatible con mi [parche de doblaje al inglés](https://github.com/Gxfito/tales-of-vesperia-ps3-english-dub). Puedes instalarlos en cualquier orden: cada uno cambia solo lo suyo. Para quitarlos, empieza por el último que instalaste.
-
-## Problemas conocidos
-
-- En los combates, "Daño", "BONIFICACIÓN" y "COMBO MÁX." salen sin tilde ni ñ: la letra que usa esa parte del juego no las tiene.
-- Algunos diálogos tienen palabras pegadas. Es un error de la traducción oficial.
-- No uses la opción de instalar datos del juego.
-
 ## Para devs
 
 - [`parcheador/`](parcheador): el programa de Windows y Linux, hecho con C# y [Avalonia](https://avaloniaui.net/). Con el [SDK de .NET 10](https://dotnet.microsoft.com/download):
