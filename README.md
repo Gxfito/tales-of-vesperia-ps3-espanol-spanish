@@ -81,7 +81,9 @@ Esto es un proyecto que fue completamente Vibecodeado.
 ## Créditos
 
 -Traducción al español: Bandai Namco, de *Tales of Vesperia: Definitive Edition*.
+
 -[HyoutaTools](https://github.com/AdmiralCurtiss/HyoutaTools), de Admiral H. Curtiss: documentación de los formatos.
+
 -Parche inglés de PS3, de Admiral H. Curtiss y colaboradores: textos y algunas imágenes donde no hay español.
 
 ## Aviso
